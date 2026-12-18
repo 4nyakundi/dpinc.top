@@ -858,7 +858,7 @@
               <span class="tag">#Payment Gateway</span>
             </div>
             <div style="display:flex; gap:0.5rem; margin-top:auto;">
-              <button class="btn btn-primary btn-sm" onclick="window.dpOpenSitePreview('https://mombasamall.co.ke', 'Mombasa Mall 2.0 Platform', 'https://github.com/4nyakundi/MOMBASA-MALL')">
+              <button class="btn btn-primary btn-sm" data-project-preview-id="proj-mombasa-mall" onclick="window.dpOpenSitePreview('https://mombasamall.co.ke', 'Mombasa Mall 2.0 Platform', 'https://github.com/4nyakundi/MOMBASA-MALL')">
                 <i data-lucide="eye" style="width:14px; height:14px;"></i> Live Preview
               </button>
               <a href="https://github.com/4nyakundi/MOMBASA-MALL" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="View Source on GitHub">
@@ -887,7 +887,7 @@
               <span class="tag">#Incident Logging</span>
             </div>
             <div style="display:flex; gap:0.5rem; margin-top:auto;">
-              <button class="btn btn-primary btn-sm" onclick="window.dpOpenSitePreview('https://catchsecuritylinksltd.co.ke', 'Catch Security Links Platform', 'https://github.com/4nyakundi/catchsecuritylinksltd.co.ke')">
+              <button class="btn btn-primary btn-sm" data-project-preview-id="proj-catch-sec" onclick="window.dpOpenSitePreview('https://catchsecuritylinksltd.co.ke', 'Catch Security Links Platform', 'https://github.com/4nyakundi/catchsecuritylinksltd.co.ke')">
                 <i data-lucide="eye" style="width:14px; height:14px;"></i> Live Preview
               </button>
               <a href="https://github.com/4nyakundi/catchsecuritylinksltd.co.ke" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="View Source on GitHub">
@@ -916,7 +916,7 @@
               <span class="tag">#HealthTech</span>
             </div>
             <div style="display:flex; gap:0.5rem; margin-top:auto;">
-              <button class="btn btn-primary btn-sm" onclick="window.dpOpenSitePreview('https://pawsandhooves.co.ke', 'Paws & Hooves Veterinary Platform', 'https://github.com/4nyakundi/Paws-Hooves')">
+              <button class="btn btn-primary btn-sm" data-project-preview-id="proj-paws-hooves" onclick="window.dpOpenSitePreview('https://pawsandhooves.co.ke', 'Paws & Hooves Veterinary Platform', 'https://github.com/4nyakundi/Paws-Hooves')">
                 <i data-lucide="eye" style="width:14px; height:14px;"></i> Live Preview
               </button>
               <a href="https://github.com/4nyakundi/Paws-Hooves" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="View Source on GitHub">
@@ -945,7 +945,7 @@
               <span class="tag">#Lease Tracking</span>
             </div>
             <div style="display:flex; gap:0.5rem; margin-top:auto;">
-              <button class="btn btn-primary btn-sm" onclick="window.dpOpenSitePreview('https://azuriterentals.co.ke', 'Azurite Real Estate Portal', 'https://github.com/4nyakundi/Azurite-Rental-System')">
+              <button class="btn btn-primary btn-sm" data-project-preview-id="proj-azurite-rental" onclick="window.dpOpenSitePreview('https://azuriterentals.co.ke', 'Azurite Real Estate Portal', 'https://github.com/4nyakundi/Azurite-Rental-System')">
                 <i data-lucide="eye" style="width:14px; height:14px;"></i> Live Preview
               </button>
               <a href="https://github.com/4nyakundi/Azurite-Rental-System" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="View Source on GitHub">
@@ -1153,5 +1153,35 @@
 
   <!-- Main JavaScript -->
   <script src="js/main.js"></script>
+  <script>
+    // Sync homepage Featured Work preview buttons with custom preview links saved in the Dashboard
+    (function syncHomeFeaturedPreviewLinks() {
+      function applyLinks(projects) {
+        if (!Array.isArray(projects)) return;
+        const map = {};
+        projects.forEach(p => { if (p && p.id) map[p.id] = p; });
+        document.querySelectorAll("[data-project-preview-id]").forEach(btn => {
+          const id = btn.getAttribute("data-project-preview-id");
+          const p = map[id];
+          if (!p) return;
+          const url = (p.previewUrl || "").trim() || (p.liveUrl || "").trim() || (p.localUrl || "").trim();
+          if (!url) return;
+          btn.onclick = function() {
+            window.dpOpenSitePreview(url, p.name || "Live Preview", p.repoUrl || "");
+          };
+        });
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        try {
+          const cached = JSON.parse(localStorage.getItem("DP_PORTFOLIO_PROJECTS") || "null");
+          if (cached) applyLinks(cached);
+        } catch (_) {}
+        fetch("api/projects.php?t=" + Date.now(), { cache: "no-store" })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => { if (d && d.success && d.projects) applyLinks(d.projects); })
+          .catch(() => {});
+      });
+    })();
+  </script>
 </body>
 </html>

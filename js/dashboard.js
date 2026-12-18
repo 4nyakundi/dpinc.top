@@ -5846,12 +5846,37 @@
   let currentWebSearchTerm = "";
   let currentActiveStageProjectId = "proj-mombasa-mall";
 
+  function normalizeProjectUrl(rawUrl) {
+    const val = String(rawUrl || "").trim();
+    if (!val) return "";
+    if (/^(https?:\/\/|\/|\.\.?\/)/i.test(val)) return val;
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(val)) return "http://" + val;
+    return "https://" + val;
+  }
+
+  function resolveProjectPreviewUrl(project) {
+    if (!project) return "";
+    const customPreview = (project.previewUrl || "").trim();
+    if (customPreview) return normalizeProjectUrl(customPreview);
+
+    const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+    if (isLocalHost) {
+      return normalizeProjectUrl(project.localUrl || project.liveUrl || "");
+    }
+    const live = (project.liveUrl || "").trim();
+    if (live) return normalizeProjectUrl(live);
+    const local = (project.localUrl || "").trim();
+    if (local && !/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(local)) return normalizeProjectUrl(local);
+    return normalizeProjectUrl(live || local || "");
+  }
+
   async function loadProjectsFromApi() {
     try {
-      const endpoints = ["api/projects.php", "/api/projects"];
+      const bust = "?t=" + Date.now();
+      const endpoints = ["api/projects.php" + bust, "/api/projects" + bust];
       for (const ep of endpoints) {
         try {
-          const res = await fetch(ep);
+          const res = await fetch(ep, { cache: "no-store" });
           if (res.ok) {
             const data = await res.json();
             if (data && data.success && Array.isArray(data.projects) && data.projects.length > 0) {
@@ -5860,6 +5885,9 @@
                 localStorage.setItem("DP_PORTFOLIO_PROJECTS", JSON.stringify(DP_PROJECTS_CATALOG));
               } catch (_) {}
               renderWebsitesCatalog();
+              const activeExists = DP_PROJECTS_CATALOG.some(p => p.id === currentActiveStageProjectId);
+              const stageId = activeExists ? currentActiveStageProjectId : DP_PROJECTS_CATALOG[0].id;
+              window.dpLoadProjectIntoInPageStage(stageId, false);
               return;
             }
           }
@@ -5877,6 +5905,9 @@
         if (Array.isArray(parsed) && parsed.length > 0) {
           DP_PROJECTS_CATALOG = parsed;
           renderWebsitesCatalog();
+          const activeExists = DP_PROJECTS_CATALOG.some(p => p.id === currentActiveStageProjectId);
+          const stageId = activeExists ? currentActiveStageProjectId : DP_PROJECTS_CATALOG[0].id;
+          window.dpLoadProjectIntoInPageStage(stageId, false);
         }
       }
     } catch (_) {}
@@ -5990,10 +6021,11 @@
       const name = document.getElementById("editProjName").value.trim();
       const category = document.getElementById("editProjCategory").value;
       const categoryLabel = document.getElementById("editProjCategoryLabel").value.trim() || "Web Application";
-      const liveUrl = document.getElementById("editProjLiveUrl").value.trim();
-      const localUrl = document.getElementById("editProjLocalUrl").value.trim() || liveUrl;
+      const previewUrl = normalizeProjectUrl(document.getElementById("editProjPreviewUrl") ? document.getElementById("editProjPreviewUrl").value : "");
+      const liveUrl = normalizeProjectUrl(document.getElementById("editProjLiveUrl").value);
+      const localUrl = normalizeProjectUrl(document.getElementById("editProjLocalUrl").value);
       const repo = document.getElementById("editProjRepo").value.trim();
-      const repoUrl = document.getElementById("editProjRepoUrl").value.trim();
+      const repoUrl = normalizeProjectUrl(document.getElementById("editProjRepoUrl").value);
       const hero = document.getElementById("editProjHero").value.trim() || "public/projects/mombasa-mall-hero.jpg";
       const logo = document.getElementById("editProjLogo").value.trim() || "public/projects/mombasa-mall-logo.png";
       const badge = document.getElementById("editProjBadge").value.trim() || "Live Project";
@@ -6003,12 +6035,23 @@
       const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
       const isVisible = document.getElementById("editProjVisible").checked;
 
+      // Preserve existing features when editing an existing project
+      const existingProject = DP_PROJECTS_CATALOG.find(p => p.id === id);
+      const features = (existingProject && Array.isArray(existingProject.features) && existingProject.features.length > 0)
+        ? existingProject.features
+        : [
+            "Responsive multi-device layouts",
+            "Production-ready backend API",
+            "Integrated database persistence"
+          ];
+
       const projectData = {
         id,
         name,
         category,
         categoryLabel,
-        liveUrl,
+        previewUrl,
+        liveUrl: liveUrl || (!/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(previewUrl) ? previewUrl : ""),
         localUrl,
         repo,
         repoUrl,
@@ -6018,11 +6061,7 @@
         badgeColor,
         desc,
         tags,
-        features: [
-          "Responsive multi-device layouts",
-          "Production-ready backend API",
-          "Integrated database persistence"
-        ],
+        features,
         isVisible,
         isFeatured: true
       };
@@ -6080,6 +6119,7 @@
     document.getElementById("editProjBadge").value = "Live Project";
     document.getElementById("editProjBadgeColor").value = "#10b981";
     document.getElementById("editProjBadgeColorText").value = "#10b981";
+    if (document.getElementById("editProjPreviewUrl")) document.getElementById("editProjPreviewUrl").value = "";
     document.getElementById("editProjHero").value = "public/projects/mombasa-mall-hero.jpg";
     document.getElementById("editProjHeroPreview").src = "public/projects/mombasa-mall-hero.jpg";
     document.getElementById("editProjLogo").value = "public/projects/mombasa-mall-logo.png";
@@ -6102,6 +6142,9 @@
     document.getElementById("editProjName").value = project.name || "";
     document.getElementById("editProjCategory").value = project.category || "custom";
     document.getElementById("editProjCategoryLabel").value = project.categoryLabel || "Web Development";
+    if (document.getElementById("editProjPreviewUrl")) {
+      document.getElementById("editProjPreviewUrl").value = project.previewUrl || resolveProjectPreviewUrl(project) || "";
+    }
     document.getElementById("editProjLiveUrl").value = project.liveUrl || "";
     document.getElementById("editProjLocalUrl").value = project.localUrl || "";
     document.getElementById("editProjRepo").value = project.repo || "";
@@ -6132,6 +6175,112 @@
     if (currentActiveStageProjectId) {
       window.dpOpenEditProject(currentActiveStageProjectId);
     }
+  };
+
+  window.dpTestModalPreviewUrl = function() {
+    const input = document.getElementById("editProjPreviewUrl");
+    const liveInput = document.getElementById("editProjLiveUrl");
+    const url = normalizeProjectUrl((input && input.value) || (liveInput && liveInput.value) || "");
+    if (!url) {
+      showToast("Please enter a preview URL first.");
+      return;
+    }
+    window.open(url, "_blank", "noopener");
+  };
+
+  window.dpQuickSavePreviewUrl = async function(projectId, loadIntoStage = false) {
+    const project = DP_PROJECTS_CATALOG.find(p => p.id === projectId);
+    if (!project) return;
+
+    const inputEl = document.getElementById("previewUrlInput-" + projectId);
+    if (!inputEl) return;
+
+    const normalized = normalizeProjectUrl(inputEl.value);
+    if (!normalized) {
+      showToast("Please enter a valid preview address (e.g. https://example.com).");
+      inputEl.focus();
+      return;
+    }
+
+    inputEl.value = normalized;
+    project.previewUrl = normalized;
+
+    // Also update liveUrl if it's a public (non-localhost) URL so "Open Live" stays synced
+    const patchPayload = { id: projectId, previewUrl: normalized };
+    if (!/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(normalized)) {
+      project.liveUrl = normalized;
+      patchPayload.liveUrl = normalized;
+    }
+
+    try {
+      localStorage.setItem("DP_PORTFOLIO_PROJECTS", JSON.stringify(DP_PROJECTS_CATALOG));
+    } catch (_) {}
+
+    try {
+      const res = await fetch("api/projects.php", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patchPayload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } catch (err) {
+      console.warn("Preview URL PATCH fallback to POST:", err);
+      fetch("api/projects.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(project)
+      }).catch(() => {});
+    }
+
+    renderWebsitesCatalog();
+
+    if (loadIntoStage || currentActiveStageProjectId === projectId) {
+      window.dpLoadProjectIntoInPageStage(projectId, loadIntoStage);
+    }
+
+    showToast("Preview link updated for '" + project.name + "' — now live on portfolio!");
+  };
+
+  window.dpSaveStagePreviewUrl = async function() {
+    if (!currentActiveStageProjectId) return;
+    const stageInput = document.getElementById("inPageStageUrlInput");
+    if (!stageInput) return;
+
+    const normalized = normalizeProjectUrl(stageInput.value);
+    if (!normalized) {
+      showToast("Please enter a valid preview URL.");
+      stageInput.focus();
+      return;
+    }
+
+    const project = DP_PROJECTS_CATALOG.find(p => p.id === currentActiveStageProjectId);
+    if (!project) return;
+
+    stageInput.value = normalized;
+    project.previewUrl = normalized;
+
+    const patchPayload = { id: project.id, previewUrl: normalized };
+    if (!/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(normalized)) {
+      project.liveUrl = normalized;
+      patchPayload.liveUrl = normalized;
+    }
+
+    try {
+      localStorage.setItem("DP_PORTFOLIO_PROJECTS", JSON.stringify(DP_PROJECTS_CATALOG));
+    } catch (_) {}
+
+    try {
+      await fetch("api/projects.php", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patchPayload)
+      });
+    } catch (err) {
+      console.warn("Stage preview URL save notice:", err);
+    }
+
+    window.dpLoadProjectIntoInPageStage(project.id, false);
+    showToast("Saved new preview address for '" + project.name + "'!");
   };
 
   window.dpToggleProjectVisibility = async function(projectId, event) {
@@ -6345,9 +6494,39 @@
           featuresHtml +
         '</ul>' +
 
-        '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:1.15rem;">' +
+        '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:0.9rem;">' +
           tagsHtml +
         '</div>' +
+
+        // Direct Inline Preview Address Editor
+        (function() {
+          const activePreview = resolveProjectPreviewUrl(p);
+          const isCustom = Boolean((p.previewUrl || "").trim());
+          const isLocalOnly = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(activePreview);
+          return '<div style="margin-bottom:0.9rem; padding:0.65rem 0.75rem; border-radius:var(--radius-md); background:var(--bg-secondary); border:1px solid ' + (isCustom ? 'rgba(92,148,0,0.4)' : 'var(--border-color)') + ';">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.4rem;">' +
+              '<span style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">' +
+                '<i data-lucide="link-2" style="width:11px; height:11px; color:var(--lime);"></i> Preview Address' +
+              '</span>' +
+              (isCustom
+                ? '<span style="font-size:0.64rem; font-weight:800; color:#15803d; background:rgba(34,197,94,0.12); padding:1px 6px; border-radius:10px;">Custom Saved</span>'
+                : (isLocalOnly
+                    ? '<span style="font-size:0.64rem; font-weight:700; color:#b45309; background:rgba(245,158,11,0.14); padding:1px 6px; border-radius:10px;" title="Currently pointing to localhost — edit to set public link">Localhost Only</span>'
+                    : '<span style="font-size:0.64rem; font-weight:700; color:var(--text-muted);">Live URL</span>')) +
+            '</div>' +
+            '<div style="display:flex; gap:0.35rem; align-items:center;">' +
+              '<input type="text" id="previewUrlInput-' + escapeHtml(p.id) + '" class="form-input" value="' + escapeHtml(activePreview) + '" placeholder="https://example.com" ' +
+                'onkeydown="if(event.key===\'Enter\'){event.preventDefault(); window.dpQuickSavePreviewUrl(\'' + p.id + '\', false);}" ' +
+                'style="flex:1; min-width:0; font-family:var(--font-mono); font-size:0.74rem; padding:0.36rem 0.55rem; height:32px; background:var(--bg-card);">' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="window.dpQuickSavePreviewUrl(\'' + p.id + '\', false)" title="Save preview address for visitors" style="padding:0.32rem 0.6rem; font-size:0.73rem; font-weight:700; height:32px; white-space:nowrap;">' +
+                '<i data-lucide="check" style="width:12px; height:12px;"></i> Save' +
+              '</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="window.dpQuickSavePreviewUrl(\'' + p.id + '\', true)" title="Save &amp; test in live preview frame above" style="padding:0.32rem 0.5rem; height:32px;">' +
+                '<i data-lucide="play" style="width:12px; height:12px;"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+        })() +
 
         // Action Buttons: Operate in Stage + Edit + Delete + External Link
         '<div style="display:flex; gap:0.45rem; margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border-color); flex-wrap:wrap;">' +
@@ -6357,10 +6536,10 @@
           '<button type="button" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem;" title="Edit Cover, Logo & Links" onclick="window.dpOpenEditProject(\'' + p.id + '\')">' +
             '<i data-lucide="image" style="width:13px; height:13px;"></i>' +
           '</button>' +
-          '<button type="button" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem;" title="Full Screen Modal Preview" onclick="window.dpOpenSitePreview(\'' + escapeHtml(p.localUrl || p.liveUrl) + '\', \'' + escapeHtml(p.name).replace(/'/g, "\\'") + '\', \'' + escapeHtml(p.repoUrl) + '\')">' +
+          '<button type="button" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem;" title="Full Screen Modal Preview" onclick="window.dpOpenSitePreview(\'' + escapeHtml(resolveProjectPreviewUrl(p)) + '\', \'' + escapeHtml(p.name).replace(/'/g, "\\'") + '\', \'' + escapeHtml(p.repoUrl) + '\')">' +
             '<i data-lucide="maximize-2" style="width:13px; height:13px;"></i>' +
           '</button>' +
-          (p.liveUrl ? '<a href="' + escapeHtml(p.liveUrl) + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem;" title="Open Live Site">' +
+          (resolveProjectPreviewUrl(p) ? '<a href="' + escapeHtml(resolveProjectPreviewUrl(p)) + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem;" title="Open Live Site">' +
             '<i data-lucide="external-link" style="width:13px; height:13px;"></i>' +
           '</a>' : '') +
           '<button type="button" class="btn btn-secondary btn-sm" style="padding:0.45rem 0.65rem; color:#ef4444; border-color:rgba(239,68,68,0.3);" title="Delete Project" onclick="window.dpDeleteProject(\'' + p.id + '\', event)">' +
@@ -6384,11 +6563,12 @@
     const stageBadge = document.getElementById("inPageStageBadge");
     const stageLogo = document.getElementById("inPageStageLogo");
     const stageUrl = document.getElementById("inPageStageUrl");
+    const stageUrlInput = document.getElementById("inPageStageUrlInput");
     const stageRepo = document.getElementById("inPageStageRepoBtn");
     const stageExt = document.getElementById("inPageStageExternalBtn");
     const iframe = document.getElementById("inPageLiveIframe");
 
-    const targetUrl = project.localUrl || project.liveUrl;
+    const targetUrl = resolveProjectPreviewUrl(project);
 
     if (stageTitle) stageTitle.textContent = project.name;
     if (stageBadge) {
@@ -6401,11 +6581,12 @@
       stageLogo.style.display = "block";
     }
     if (stageUrl) stageUrl.textContent = targetUrl;
+    if (stageUrlInput) stageUrlInput.value = targetUrl;
     if (stageRepo) stageRepo.href = project.repoUrl || "https://github.com/4nyakundi";
-    if (stageExt) stageExt.href = targetUrl;
+    if (stageExt) stageExt.href = targetUrl || "#";
 
     if (iframe) {
-      iframe.src = targetUrl;
+      iframe.src = targetUrl || "about:blank";
     }
 
     // Refresh quick switch pills active state

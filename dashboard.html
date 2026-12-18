@@ -1224,12 +1224,15 @@
                 </div>
               </div>
 
-              <!-- Address Bar & Viewport Controls -->
-              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <div class="browser-url-input" style="display:flex; align-items:center; gap:0.4rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:20px; padding:0.35rem 0.85rem; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-secondary); max-width:300px;">
-                  <i data-lucide="lock" style="width:12px; height:12px; color:#10b981; flex-shrink:0;"></i>
-                  <span id="inPageStageUrl" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">http://localhost/mombasamall.co.ke/index.html</span>
-                </div>
+              <!-- Editable Preview Address Bar & Viewport Controls -->
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+                <form onsubmit="event.preventDefault(); window.dpSaveStagePreviewUrl();" style="display:flex; align-items:center; gap:0.35rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:24px; padding:0.2rem 0.3rem 0.2rem 0.75rem; flex:1; min-width:260px; max-width:460px;">
+                  <i data-lucide="globe" style="width:13px; height:13px; color:#5C9400; flex-shrink:0;"></i>
+                  <input type="text" id="inPageStageUrlInput" value="http://localhost/mombasamall.co.ke/index.html" placeholder="Enter preview URL (https://... or http://localhost/...)" aria-label="Edit Live Preview Address" style="border:none; background:transparent; outline:none; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-primary); width:100%; min-width:140px; padding:0.25rem 0.2rem;">
+                  <button type="submit" class="btn btn-primary btn-sm" title="Save this Preview URL for visitors & reload preview" style="padding:0.28rem 0.7rem; font-size:0.74rem; border-radius:20px; font-weight:700; white-space:nowrap;">
+                    <i data-lucide="save" style="width:12px; height:12px;"></i> Save URL
+                  </button>
+                </form>
 
                 <div style="display:flex; align-items:center; gap:0.25rem; background:var(--bg-secondary); padding:2px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
                   <button type="button" class="btn btn-secondary btn-sm inpage-device-btn active" id="inpageBtnDesktop" onclick="window.dpSetInPageDevice('desktop')" title="Desktop View (Full Width)" style="padding:0.35rem 0.55rem; border:none;">
@@ -2188,19 +2191,34 @@
         </div>
 
         <!-- Links Configuration -->
-        <div class="glass-panel" style="padding:1.15rem; background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:var(--radius-md); margin-bottom:1.25rem;">
+        <div class="glass-panel" style="padding:1.15rem; background:rgba(92,148,0,0.04); border:1px solid rgba(92,148,0,0.25); border-radius:var(--radius-md); margin-bottom:1.25rem;">
           <div style="font-size:0.8rem; font-weight:800; color:var(--lime); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.75rem; display:flex; align-items:center; gap:5px;">
-            <i data-lucide="link" style="width:14px; height:14px;"></i> Project Links & Hosting Endpoints
+            <i data-lucide="link" style="width:14px; height:14px;"></i> Preview Address &amp; Website Links
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-            <div class="form-group">
-              <label class="form-label">Live Public Website URL</label>
-              <input type="url" id="editProjLiveUrl" class="form-input" placeholder="https://mombasamall.co.ke">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label" style="font-weight:800; color:var(--text-primary);">
+                Preview Address (Primary URL Loaded in Live Preview for Visitors) *
+              </label>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input type="text" id="editProjPreviewUrl" class="form-input" placeholder="https://mombasamall.co.ke or https://your-demo-site.com" style="flex:1; font-family:var(--font-mono); font-size:0.85rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.dpTestModalPreviewUrl()" title="Open this URL in new tab to verify it works" style="white-space:nowrap; padding:0.55rem 0.85rem;">
+                  <i data-lucide="external-link" style="width:13px; height:13px;"></i> Test Link
+                </button>
+              </div>
+              <p class="text-muted" style="font-size:0.75rem; margin-top:4px; line-height:1.4;">
+                This exact address is what visitors see inside the interactive Live Preview frame on <strong>portfolio.html</strong> and in the dashboard simulator. Leave blank to auto-fallback to Live Website URL.
+              </p>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Local Simulator URL / Preview Path</label>
+              <label class="form-label">Live Public Website URL (External Button)</label>
+              <input type="text" id="editProjLiveUrl" class="form-input" placeholder="https://mombasamall.co.ke">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Local XAMPP Dev Path (Optional Localhost Fallback)</label>
               <input type="text" id="editProjLocalUrl" class="form-input" placeholder="http://localhost/mombasamall.co.ke/index.html">
             </div>
 
@@ -2211,7 +2229,7 @@
 
             <div class="form-group">
               <label class="form-label">GitHub Repository Full URL</label>
-              <input type="url" id="editProjRepoUrl" class="form-input" placeholder="https://github.com/4nyakundi/MOMBASA-MALL">
+              <input type="text" id="editProjRepoUrl" class="form-input" placeholder="https://github.com/4nyakundi/MOMBASA-MALL">
             </div>
           </div>
         </div>
@@ -2345,7 +2363,7 @@
   </div>
 
   <!-- Dashboard JavaScript Controller -->
-  <script src="js/dashboard.js"></script>
+  <script src="js/dashboard.js?v=20261218"></script>
 
   <!-- Live Site Interactive Browser Preview Modal for Dashboard -->
   <div id="sitePreviewModal" class="live-preview-panel-overlay" style="display:none;" onclick="if(event.target===this) window.dpCloseSitePreview()">

@@ -1666,13 +1666,38 @@
 ];
     let activePortStageId = "proj-mombasa-mall";
 
-    // Sync custom selections, covers, logos and links from API / localStorage
+    function normalizeProjectUrl(rawUrl) {
+      const val = String(rawUrl || "").trim();
+      if (!val) return "";
+      if (/^(https?:\/\/|\/|\.\.?\/)/i.test(val)) return val;
+      if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(val)) return "http://" + val;
+      return "https://" + val;
+    }
+
+    function resolveProjectPreviewUrl(p) {
+      if (!p) return "";
+      const customPreview = (p.previewUrl || "").trim();
+      if (customPreview) return normalizeProjectUrl(customPreview);
+
+      const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+      if (isLocalHost) {
+        return normalizeProjectUrl(p.localUrl || p.liveUrl || "");
+      }
+      const live = (p.liveUrl || "").trim();
+      if (live) return normalizeProjectUrl(live);
+      const local = (p.localUrl || "").trim();
+      if (local && !/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(local)) return normalizeProjectUrl(local);
+      return normalizeProjectUrl(live || local || "");
+    }
+
+    // Sync custom selections, covers, logos and preview links from API / localStorage
     async function syncDynamicPortfolio() {
       try {
-        const endpoints = ["api/projects.php", "/api/projects"];
+        const bust = "?t=" + Date.now();
+        const endpoints = ["api/projects.php" + bust, "/api/projects" + bust];
         for (const ep of endpoints) {
           try {
-            const res = await fetch(ep);
+            const res = await fetch(ep, { cache: "no-store" });
             if (res.ok) {
               const data = await res.json();
               if (data && data.success && Array.isArray(data.projects) && data.projects.length > 0) {
@@ -1711,7 +1736,8 @@
       if (visibleProjects.length === 0) return;
 
       grid.innerHTML = visibleProjects.map(p => {
-        const targetUrl = p.localUrl || p.liveUrl;
+        const targetUrl = resolveProjectPreviewUrl(p);
+        const externalUrl = targetUrl || normalizeProjectUrl(p.liveUrl || "");
         const tagsHtml = (p.tags || []).map(t => '<span class="tag">#' + escapeHtml(t.replace('#','')) + '</span>').join(" ");
 
         return '<div class="glass-panel project-card" data-category="' + escapeHtml(p.category || 'live-sites') + '">' +
@@ -1761,7 +1787,7 @@
             (p.repoUrl ? '<a href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="View Source on GitHub">' +
               '<i data-lucide="github" style="width:14px; height:14px;"></i> Code' +
             '</a>' : '') +
-            (p.liveUrl ? '<a href="' + escapeHtml(p.liveUrl) + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open Live Site">' +
+            (externalUrl ? '<a href="' + escapeHtml(externalUrl) + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open Live Site">' +
               '<i data-lucide="external-link" style="width:14px; height:14px;"></i>' +
             '</a>' : '') +
           '</div>' +
@@ -1779,7 +1805,7 @@
       if (pillsContainer) {
         pillsContainer.innerHTML = displayList.map(p => {
           const isActive = (p.id === activePortStageId);
-          return '<button type="button" class="btn btn-sm" onclick="window.dpLoadPortStage(\'' + p.id + '\')" ' +
+          return '<button type="button" class="btn btn-sm" data-port-pill-id="' + escapeHtml(p.id) + '" onclick="window.dpLoadPortStage(\'' + p.id + '\')" ' +
             'style="padding:0.35rem 0.75rem; border-radius:20px; font-size:0.78rem; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s ease; ' +
             (isActive ? 'background:var(--lime); color:#000; border:1px solid var(--lime); box-shadow:0 2px 8px rgba(92,148,0,0.3);' : 'background:var(--bg-card); color:var(--text-secondary); border:1px solid var(--border-color);') + '">' +
             '<img src="' + p.logo + '" alt="" style="width:14px; height:14px; object-fit:contain; border-radius:3px;" onerror="this.style.display=\'none\'">' +
@@ -1839,7 +1865,7 @@
       const ext = document.getElementById("portStageExternalBtn");
       const iframe = document.getElementById("portLiveIframe");
 
-      const targetUrl = project.localUrl || project.liveUrl;
+      const targetUrl = resolveProjectPreviewUrl(project);
 
       if (title) title.textContent = project.name;
       if (badge) {
@@ -1851,16 +1877,18 @@
         logo.style.display = "block";
       }
       if (url) url.textContent = targetUrl;
-      if (repo) repo.href = project.repoUrl;
-      if (ext) ext.href = targetUrl;
-      if (iframe) iframe.src = targetUrl;
+      if (repo) repo.href = project.repoUrl || "#";
+      if (ext) ext.href = targetUrl || "#";
+      if (iframe) iframe.src = targetUrl || "about:blank";
 
       const pillsContainer = document.getElementById("portQuickSwitchPills");
       if (pillsContainer) {
         pillsContainer.querySelectorAll("button").forEach(b => {
-          b.style.background = "var(--bg-card)";
-          b.style.color = "var(--text-secondary)";
-          b.style.borderColor = "var(--border-color)";
+          const isActive = b.getAttribute("data-port-pill-id") === projectId;
+          b.style.background = isActive ? "var(--lime)" : "var(--bg-card)";
+          b.style.color = isActive ? "#000" : "var(--text-secondary)";
+          b.style.borderColor = isActive ? "var(--lime)" : "var(--border-color)";
+          b.style.boxShadow = isActive ? "0 2px 8px rgba(92,148,0,0.3)" : "none";
         });
       }
 

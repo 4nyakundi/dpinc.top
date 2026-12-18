@@ -19,6 +19,7 @@ try {
             `repo_url` VARCHAR(500) DEFAULT '',
             `live_url` VARCHAR(500) DEFAULT '',
             `local_url` VARCHAR(500) DEFAULT '',
+            `preview_url` VARCHAR(500) DEFAULT '',
             `logo` VARCHAR(500) DEFAULT '',
             `hero` VARCHAR(500) DEFAULT '',
             `category` VARCHAR(64) DEFAULT 'custom',
@@ -35,6 +36,12 @@ try {
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
+
+    // Ensure preview_url column exists on existing installations
+    $colCheck = $pdo->query("SHOW COLUMNS FROM `portfolio_projects` LIKE 'preview_url'")->fetch();
+    if (!$colCheck) {
+        $pdo->exec("ALTER TABLE `portfolio_projects` ADD COLUMN `preview_url` VARCHAR(500) DEFAULT '' AFTER `local_url`");
+    }
 
     // Check if table is empty, auto-seed if needed
     $stmtCount = $pdo->query("SELECT COUNT(*) FROM `portfolio_projects`");
@@ -103,6 +110,7 @@ try {
                     'repoUrl' => $r['repo_url'],
                     'liveUrl' => $r['live_url'],
                     'localUrl' => $r['local_url'],
+                    'previewUrl' => $r['preview_url'] ?? '',
                     'logo' => $r['logo'],
                     'hero' => $r['hero'],
                     'category' => $r['category'],
@@ -138,7 +146,8 @@ try {
             $repo = trim($input['repo'] ?? '');
             $repoUrl = trim($input['repoUrl'] ?? $input['repo_url'] ?? '');
             $liveUrl = trim($input['liveUrl'] ?? $input['live_url'] ?? '');
-            $localUrl = trim($input['localUrl'] ?? $input['local_url'] ?? ($liveUrl ?: ''));
+            $localUrl = trim($input['localUrl'] ?? $input['local_url'] ?? '');
+            $previewUrl = trim($input['previewUrl'] ?? $input['preview_url'] ?? '');
             $logo = trim($input['logo'] ?? 'public/dp-logo.png');
             $hero = trim($input['hero'] ?? 'public/projects/mombasa-mall-hero.jpg');
             $category = trim($input['category'] ?? 'custom');
@@ -165,6 +174,7 @@ try {
                         `repo_url` = ?,
                         `live_url` = ?,
                         `local_url` = ?,
+                        `preview_url` = ?,
                         `logo` = ?,
                         `hero` = ?,
                         `category` = ?,
@@ -179,7 +189,7 @@ try {
                     WHERE `id` = ?
                 ");
                 $updateStmt->execute([
-                    $name, $repo, $repoUrl, $liveUrl, $localUrl, $logo, $hero,
+                    $name, $repo, $repoUrl, $liveUrl, $localUrl, $previewUrl, $logo, $hero,
                     $category, $categoryLabel, $badge, $badgeColor, $descText,
                     $tags, $features, $isVisible, $displayOrder, $id
                 ]);
@@ -187,11 +197,11 @@ try {
                 // Insert
                 $insertStmt = $pdo->prepare("
                     INSERT INTO `portfolio_projects`
-                    (`id`, `name`, `repo`, `repo_url`, `live_url`, `local_url`, `logo`, `hero`, `category`, `category_label`, `badge`, `badge_color`, `desc_text`, `tags`, `features`, `is_visible`, `display_order`)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (`id`, `name`, `repo`, `repo_url`, `live_url`, `local_url`, `preview_url`, `logo`, `hero`, `category`, `category_label`, `badge`, `badge_color`, `desc_text`, `tags`, `features`, `is_visible`, `display_order`)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
                 $insertStmt->execute([
-                    $id, $name, $repo, $repoUrl, $liveUrl, $localUrl, $logo, $hero,
+                    $id, $name, $repo, $repoUrl, $liveUrl, $localUrl, $previewUrl, $logo, $hero,
                     $category, $categoryLabel, $badge, $badgeColor, $descText,
                     $tags, $features, $isVisible, $displayOrder
                 ]);
@@ -235,6 +245,18 @@ try {
             if (isset($input['localUrl'])) {
                 $fields[] = "`local_url` = ?";
                 $values[] = trim($input['localUrl']);
+            }
+            if (isset($input['previewUrl'])) {
+                $fields[] = "`preview_url` = ?";
+                $values[] = trim($input['previewUrl']);
+            }
+            if (isset($input['repoUrl'])) {
+                $fields[] = "`repo_url` = ?";
+                $values[] = trim($input['repoUrl']);
+            }
+            if (isset($input['repo'])) {
+                $fields[] = "`repo` = ?";
+                $values[] = trim($input['repo']);
             }
 
             if (empty($fields)) {
