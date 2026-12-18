@@ -909,6 +909,10 @@ img, svg {
   100% { transform: translateY(12px); opacity: 0; }
 }
 
+.text-center {
+  text-align: center;
+}
+
 .hero-modern.hero-clean {
   min-height: auto;
   padding-top: clamp(7.5rem, 11vw, 9.75rem);
