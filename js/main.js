@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavbarScrollEffect();
   initHeroAnimations();
   initTypewriterEffect();
-  initTelemetrySimulation();
   initScrollTextHighlight();
   initScrollTriggerSections();
   initCountUpCounters();
@@ -48,13 +47,10 @@ function initHeroAnimations() {
   const entranceTl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
   entranceTl
-    .from(".hero-layer-content .badge", { opacity: 0, y: 20, duration: 0.6, delay: 0.1 })
-    .from(".hero-title", { opacity: 0, y: 25, duration: 0.7 }, "-=0.4")
-    .from(".hero-subtitle", { opacity: 0, y: 20, duration: 0.6 }, "-=0.45")
-    .from(".hero-buttons", { opacity: 0, y: 15, duration: 0.6 }, "-=0.45")
-    .from(".hero-layer-visual .telemetry-widget", { opacity: 0, y: 25, scale: 0.96, duration: 0.8 }, "-=0.5")
-    .from(".parallax-badge-float", { opacity: 0, scale: 0.85, y: 15, duration: 0.6 }, "-=0.5")
-    .from(".hero-scroll-indicator", { opacity: 0, y: 10, duration: 0.5 }, "-=0.3");
+    .from(".hero-layer-content .badge", { opacity: 0, y: 16, duration: 0.5, delay: 0.05 })
+    .from(".hero-title", { opacity: 0, y: 20, duration: 0.6 }, "-=0.35")
+    .from(".hero-subtitle", { opacity: 0, y: 16, duration: 0.5 }, "-=0.4")
+    .from(".hero-buttons", { opacity: 0, y: 12, duration: 0.5 }, "-=0.4");
 }
 
 /* ==========================================================================
