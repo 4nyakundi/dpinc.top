@@ -52,7 +52,7 @@
   <link rel="icon" href="public/logo-icon.png" type="image/png">
   <link rel="apple-touch-icon" href="public/logo-icon.png">
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261218b">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- GSAP & ScrollTrigger Animation Engine -->
@@ -652,66 +652,169 @@
 
         <div class="packages-grid">
           <!-- Package 1: Secure Office Starter -->
-          <div class="package-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <span class="badge" style="color:var(--lime); border-color:var(--lime);">Physical & Network</span>
-              <i data-lucide="shield" class="text-lime" style="width:24px; height:24px;"></i>
+          <div class="package-card package-card-featured">
+            <div class="package-card-head">
+              <div class="package-badges-row">
+                <span class="badge" style="color:var(--lime); border-color:rgba(92,148,0,0.35); background:rgba(92,148,0,0.06);">Physical &amp; Network</span>
+                <span class="package-popular-pill">
+                  <i data-lucide="sparkles" style="width:11px; height:11px;"></i> Most Popular
+                </span>
+              </div>
+              <div class="package-icon-box" aria-hidden="true">
+                <i data-lucide="shield-check" style="width:22px; height:22px;"></i>
+              </div>
             </div>
-            <h3 style="font-size:1.75rem; font-weight:800; margin-top:1.25rem; margin-bottom:0.25rem;">Secure Office Starter</h3>
-            <p class="text-muted" style="font-size:0.875rem;">18-Camera CCTV, Dual WiFi & Firewall config.</p>
-            <div class="package-price-tag">KSh 35,000</div>
-            <div class="package-period">One-Off Investment</div>
 
+            <div class="package-header">
+              <h3 class="package-title">Secure Office Starter</h3>
+              <p class="package-desc">Complete physical surveillance, segmented office WiFi, and perimeter firewall defense engineered for fast-growing teams.</p>
+            </div>
+
+            <div class="package-price-box">
+              <div class="package-price-stack">
+                <div class="package-price-tag" data-tariff-id="pkg-secure-office">KSh 35,000</div>
+                <div class="package-period">One-Off Investment • Excl. VAT</div>
+              </div>
+              <span class="package-turnaround-pill">
+                <i data-lucide="clock" style="width:13px; height:13px;"></i> 24–48h Setup
+              </span>
+            </div>
+
+            <div class="package-deliverables-label">What's Included</div>
             <div class="contract-features-list">
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" style="width:18px; height:18px;"></i>
-                <span>18-Camera Remote-View CCTV Setup</span>
+                <span class="feature-check-badge"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>18-Camera Remote-View CCTV Setup</strong>
+                  <small>Full premises HD coverage with live mobile &amp; desktop monitoring</small>
+                </div>
               </div>
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" style="width:18px; height:18px;"></i>
-                <span>Secure WiFi Config (Staff + Guest SSIDs)</span>
+                <span class="feature-check-badge"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>Secure Dual-SSID WiFi Configuration</strong>
+                  <small>Dedicated encrypted Staff network + isolated Guest hotspot</small>
+                </div>
               </div>
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" style="width:18px; height:18px;"></i>
-                <span>Perimeter Firewall & Network Hardening</span>
+                <span class="feature-check-badge"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>Perimeter Firewall &amp; Network Hardening</strong>
+                  <small>Bandwidth protection, threat filtering &amp; intrusion controls</small>
+                </div>
+              </div>
+              <div class="contract-feature-item">
+                <span class="feature-check-badge"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>On-Site Commissioning &amp; 30-Day NOC Support</strong>
+                  <small>Clean handover, staff walkthrough &amp; post-install diagnostics</small>
+                </div>
               </div>
             </div>
 
-            <a href="quote.html?pkg=secure-office" class="btn btn-primary" style="margin-top:auto; justify-content:center;">
-              Select Package <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
-            </a>
+            <div class="package-card-footer">
+              <a href="quote.html?pkg=secure-office" class="btn btn-primary">
+                Select Secure Office Starter <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+              </a>
+              <div class="package-trust-note">
+                <i data-lucide="map-pin" style="width:13px; height:13px;"></i>
+                <span>Includes free site assessment across Mombasa &amp; Coast</span>
+              </div>
+            </div>
           </div>
 
           <!-- Package 2: Digital Launchpad -->
-          <div class="package-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <span class="badge" style="color:var(--purple); border-color:var(--purple);">Web & High-Retention Media</span>
-              <i data-lucide="rocket" class="text-purple" style="width:24px; height:24px;"></i>
+          <div class="package-card package-card-slate">
+            <div class="package-card-head">
+              <div class="package-badges-row">
+                <span class="badge" style="color:var(--text-secondary); border-color:rgba(15,23,42,0.2); background:rgba(15,23,42,0.04);">Web &amp; High-Retention Media</span>
+                <span class="package-popular-pill pill-slate">
+                  <i data-lucide="rocket" style="width:11px; height:11px;"></i> Fast Launch
+                </span>
+              </div>
+              <div class="package-icon-box icon-slate" aria-hidden="true">
+                <i data-lucide="rocket" style="width:22px; height:22px;"></i>
+              </div>
             </div>
-            <h3 style="font-size:1.75rem; font-weight:800; margin-top:1.25rem; margin-bottom:0.25rem;">Digital Launchpad</h3>
-            <p class="text-muted" style="font-size:0.875rem;">5-Page Dynamic Website, 1-Year Hosting & 30s Motion Ad.</p>
-            <div class="package-price-tag" style="color:var(--purple);">KSh 30,000</div>
-            <div class="package-period">One-Off Investment</div>
 
+            <div class="package-header">
+              <h3 class="package-title">Digital Launchpad</h3>
+              <p class="package-desc">Launch your brand online with a custom responsive website, managed cloud hosting, and a high-converting motion graphic ad.</p>
+            </div>
+
+            <div class="package-price-box price-box-slate">
+              <div class="package-price-stack">
+                <div class="package-price-tag" data-tariff-id="pkg-digital-launchpad">KSh 30,000</div>
+                <div class="package-period">One-Off Investment • Excl. VAT</div>
+              </div>
+              <span class="package-turnaround-pill">
+                <i data-lucide="zap" style="width:13px; height:13px;"></i> Live in 5–7 Days
+              </span>
+            </div>
+
+            <div class="package-deliverables-label">What's Included</div>
             <div class="contract-features-list">
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" class="text-purple" style="width:18px; height:18px;"></i>
-                <span>Dynamic Website (5 Custom Responsive Pages)</span>
+                <span class="feature-check-badge check-slate"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>Dynamic 5-Page Custom Website</strong>
+                  <small>Mobile-first, SEO-structured pages tailored to your brand</small>
+                </div>
               </div>
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" class="text-purple" style="width:18px; height:18px;"></i>
-                <span>1 Year Fast Cloud Hosting & SSL Certificate</span>
+                <span class="feature-check-badge check-slate"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>1-Year Fast Cloud Hosting &amp; SSL Certificate</strong>
+                  <small>High-speed SSD servers, HTTPS security &amp; business emails</small>
+                </div>
               </div>
               <div class="contract-feature-item">
-                <i data-lucide="check-circle-2" class="text-purple" style="width:18px; height:18px;"></i>
-                <span>1 Promotional Motion Graphic Video (30s)</span>
+                <span class="feature-check-badge check-slate"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>30s Promotional Motion Graphic Video</strong>
+                  <small>Studio-grade animated ad formatted for web, WhatsApp &amp; social</small>
+                </div>
+              </div>
+              <div class="contract-feature-item">
+                <span class="feature-check-badge check-slate"><i data-lucide="check" style="width:13px; height:13px;"></i></span>
+                <div class="feature-copy">
+                  <strong>WhatsApp &amp; Lead Capture Integration</strong>
+                  <small>Direct inquiry routing so prospects reach your team instantly</small>
+                </div>
               </div>
             </div>
 
-            <a href="quote.html?pkg=digital-launchpad" class="btn btn-secondary" style="margin-top:auto; justify-content:center; border-color:var(--purple);">
-              Select Package <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
-            </a>
+            <div class="package-card-footer">
+              <a href="quote.html?pkg=digital-launchpad" class="btn btn-dark-outline">
+                Select Digital Launchpad <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+              </a>
+              <div class="package-trust-note">
+                <i data-lucide="check-circle-2" style="width:13px; height:13px;"></i>
+                <span>Full source ownership &amp; responsive mobile QA included</span>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <!-- Bottom Fixed-Price Guarantee & Combined Bundle Bar -->
+        <div class="bundles-trust-bar">
+          <div class="bundles-trust-items">
+            <span class="bundles-trust-item">
+              <i data-lucide="shield-check" style="width:16px; height:16px;"></i>
+              Fixed-Price Guarantee — No Hidden Fees
+            </span>
+            <span class="bundles-trust-item">
+              <i data-lucide="file-text" style="width:16px; height:16px;"></i>
+              Official Tax Invoice &amp; SLA Provided
+            </span>
+            <span class="bundles-trust-item">
+              <i data-lucide="headphones" style="width:16px; height:16px;"></i>
+              24/7 Local NOC Engineering Team
+            </span>
+          </div>
+          <a href="quote.html" class="bundles-combo-link">
+            Need both bundles? Build a custom quote <i data-lucide="arrow-right" style="width:15px; height:15px;"></i>
+          </a>
         </div>
       </div>
     </section>
